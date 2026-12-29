@@ -218,7 +218,8 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
             // Fall back to Facebook format
             lastName = (String) attributes.get("last_name");
         }
-        return lastName;
+        // Many providers only send "name" and "given_name"; the column is not nullable.
+        return lastName != null ? lastName : "";
     }
     
     private String extractProviderId(OAuth2User oauth2User) {

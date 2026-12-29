@@ -217,6 +217,26 @@ class OidcProvisioningTest {
                 "unexpected redirect: " + response.getRedirectedUrl());
     }
 
+    @Test
+    @DisplayName("A provider that releases no family_name still provisions the account")
+    void missingFamilyNameIsAccepted() throws Exception {
+        final String email = "oidc-no-family-" + System.nanoTime() + "@example.org";
+        final OAuth2AuthenticationToken authentication = token(Map.of("sub", "sub-no-family", "email", email,
+                "given_name", "Jane Doe", "iss", "https://sso.example.com"));
+        authenticate(authentication);
+
+        final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/login/oauth2/code/oidc");
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        successHandler.onAuthenticationSuccess(request, response, authentication);
+
+        assertTrue(response.getRedirectedUrl().contains("/c/oauth-callback"),
+                "unexpected redirect: " + response.getRedirectedUrl());
+        final Account account = userService.getUserBy(email);
+        assertNotNull(account);
+        assertEquals("Jane Doe", account.getFirstname());
+        assertEquals("", account.getLastname());
+    }
+
     private void createLocalAccount(String email) throws Exception {
         final Account local = new Account();
         local.setEmail(email);
