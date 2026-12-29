@@ -273,7 +273,8 @@ public class RestAppConfig {
 
         public RestAppConfigBuilder setLocalLoginEnabled(boolean localLoginEnabled) {
             this.localLoginEnabled = localLoginEnabled;
-    }
+            return this;
+        }
 
         public RestAppConfigBuilder setCopilotEnabled(boolean copilotEnabled) {
             this.copilotEnabled = copilotEnabled;
